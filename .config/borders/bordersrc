@@ -1,0 +1,11 @@
+#!/bin/bash
+
+options=(
+    style=round
+    width=3.0
+    hidpi=on
+    active_color=0xffdcd9cd
+    inactive_color=0xff494949
+)
+
+borders "${options[@]}"

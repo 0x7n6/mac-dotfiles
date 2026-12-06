@@ -1,0 +1,117 @@
+#!/bin/bash
+
+export PATH="/opt/homebrew/bin:$PATH"
+PLUGIN_DIR="$HOME/.config/sketchybar/plugins"
+
+sketchybar --bar \
+  position=top \
+  height=28 \
+  color=0xff181818 \
+  padding_left=8 \
+  padding_right=8
+
+sketchybar --default \
+  label.font="JetBrainsMono Nerd Font:Regular:11.0" \
+  label.color=0xfff7f8f3 \
+  label.padding_left=3 \
+  label.padding_right=6 \
+  icon.font="JetBrainsMono Nerd Font:Regular:14.0" \
+  icon.color=0xfff7f8f3 \
+  icon.padding_left=5 \
+  icon.padding_right=3
+
+sketchybar --add event aerospace_workspace_change
+
+WORKSPACE_ICONS=("" "" "" "" "" "" "")
+
+for sid in 1 2 3 4 5 6 7; do
+  sketchybar --add item workspace.$sid left \
+    --set workspace.$sid \
+    label="${WORKSPACE_ICONS[$((sid - 1))]}" \
+    label.font="JetBrainsMono Nerd Font:Regular:15.0" \
+    background.color=0xffdcd9cd \
+    background.height=22 \
+    background.corner_radius=2 \
+    background.drawing=off \
+    click_script="aerospace workspace $sid"
+done
+
+sketchybar --set workspace.1 \
+  script="$PLUGIN_DIR/aerospace.sh" \
+  update_freq=5 \
+  --subscribe workspace.1 aerospace_workspace_change
+
+sketchybar --add item gpu right \
+  --set gpu icon="󰢮"
+
+sketchybar --add item temperature right \
+  --set temperature icon=""
+
+sketchybar --add item power right \
+  --set power icon=""
+
+sketchybar --add item separator.hardware right \
+  --set separator.hardware \
+  label="│" \
+  label.color=0xff555555 \
+  icon.drawing=off
+
+sketchybar --add item separator.clock right \
+  --set separator.clock \
+  label="│" \
+  label.color=0xff555555 \
+  icon.drawing=off
+
+sketchybar --add item front_app left \
+  --set front_app \
+  icon.drawing=off \
+  label.color=0xffaaaaaa \
+  script='sketchybar --set "$NAME" label="$INFO"' \
+  --subscribe front_app front_app_switched
+
+sketchybar --add item clock right \
+  --set clock \
+  update_freq=10 \
+  script='sketchybar --set "$NAME" label="$(date "+%a %d %b %H:%M")"'
+
+sketchybar --add item battery right \
+  --set battery \
+  update_freq=60 \
+  script='sketchybar --set "$NAME" label="BAT $(pmset -g batt | grep -Eo "[0-9]+%" | head -1)"' \
+  --subscribe battery power_source_change system_woke
+
+sketchybar --add item disk right \
+  --set disk icon="󰋊"
+
+sketchybar --add item memory right \
+  --set memory icon=""
+
+sketchybar --add item cpu right \
+  --set cpu icon="" \
+  update_freq=10 \
+  script="$PLUGIN_DIR/system.sh"
+
+sketchybar --add item volume right \
+  --set volume icon="" \
+  script="$PLUGIN_DIR/volume.sh" \
+  update_freq=30 \
+  --subscribe volume volume_change
+
+sketchybar --add item network right \
+  --set network icon="" \
+  update_freq=15 \
+  script="$PLUGIN_DIR/network.sh"
+
+sketchybar --add item fan right \
+  --set fan icon="󰈐"
+
+sketchybar --add item traffic right \
+  --set traffic icon.drawing=off
+
+sketchybar --reorder \
+  clock separator.clock \
+  battery volume traffic network \
+  separator.hardware \
+  power fan temperature disk memory gpu cpu
+
+sketchybar --update

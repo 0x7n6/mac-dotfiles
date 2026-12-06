@@ -1,0 +1,41 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Backup and temporary files
+*.bak
+*.bak-*
+*.swp
+*.swo
+*.tmp
+*.backup
+*.orig
+*~
+
+# Logs and caches
+# Logs and temporary files
+*.log
+*.tmp
+.cache/
+
+# Local and sensitive configuration
+.env
+.env.*
+*.local
+*.pem
+*.key
+!.env.example
+
+# IDE
+.idea/
+.vscode/
+
+# Editor and language servers
+.ruby-lsp/
+.nvim/
+*.swp
+*.swo
+
+# Homebrew
+Brewfile.lock.json
